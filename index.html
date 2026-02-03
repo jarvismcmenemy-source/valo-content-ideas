@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VALO Content Idea Generator</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+            min-height: 100vh;
+            color: #e2e8f0;
+        }
+        
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+        
+        .logo {
+            font-size: 2rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 0.5rem;
+        }
+        
+        .subtitle {
+            color: #94a3b8;
+        }
+        
+        .controls {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap;
+        }
+        
+        select, button {
+            padding: 0.75rem 1rem;
+            border-radius: 8px;
+            border: 1px solid rgba(148, 163, 184, 0.2);
+            background: rgba(30, 41, 59, 0.7);
+            color: #e2e8f0;
+            font-size: 0.95rem;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        button {
+            background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+            border: none;
+            font-weight: 600;
+        }
+        
+        button:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
+        }
+        
+        .idea-card {
+            background: rgba(30, 41, 59, 0.7);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(148, 163, 184, 0.1);
+            border-radius: 16px;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+        
+        .idea-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 1rem;
+        }
+        
+        .theme-badge {
+            display: inline-block;
+            padding: 0.375rem 0.75rem;
+            background: rgba(59, 130, 246, 0.2);
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: #60a5fa;
+        }
+        
+        .format-badge {
+            display: inline-block;
+            padding: 0.375rem 0.75rem;
+            background: rgba(139, 92, 246, 0.2);
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: #a78bfa;
+            margin-left: 0.5rem;
+        }
+        
+        .idea-title {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: #f8fafc;
+            margin-bottom: 1rem;
+            line-height: 1.4;
+        }
+        
+        .idea-section {
+            margin-bottom: 1rem;
+        }
+        
+        .idea-section h4 {
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: #94a3b8;
+            margin-bottom: 0.5rem;
+        }
+        
+        .idea-section p, .idea-section ul {
+            color: #cbd5e1;
+            line-height: 1.6;
+        }
+        
+        .idea-section ul {
+            list-style: none;
+            padding-left: 0;
+        }
+        
+        .idea-section li {
+            padding-left: 1.25rem;
+            position: relative;
+            margin-bottom: 0.5rem;
+        }
+        
+        .idea-section li::before {
+            content: "→";
+            position: absolute;
+            left: 0;
+            color: #3b82f6;
+        }
+        
+        .copy-btn {
+            float: right;
+            padding: 0.5rem 1rem;
+            font-size: 0.875rem;
+        }
+        
+        .history-panel {
+            background: rgba(15, 23, 42, 0.5);
+            border-radius: 12px;
+            padding: 1rem;
+        }
+        
+        .history-panel h3 {
+            font-size: 0.9rem;
+            color: #94a3b8;
+            margin-bottom: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+        
+        .history-item {
+            padding: 0.75rem;
+            background: rgba(30, 41, 59, 0.5);
+            border-radius: 8px;
+            margin-bottom: 0.5rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-size: 0.9rem;
+        }
+        
+        .history-item:hover {
+            background: rgba(59, 130, 246, 0.15);
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 3rem;
+            color: #64748b;
+        }
+        
+        .empty-state svg {
+            width: 64px;
+            height: 64px;
+            margin-bottom: 1rem;
+            opacity: 0.5;
+        }
+        
+        .toast {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            background: #10b981;
+            color: white;
+            padding: 1rem 1.5rem;
+            border-radius: 8px;
+            font-weight: 600;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: all 0.3s;
+        }
+        
+        .toast.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1 class="logo">Content Idea Generator</h1>
+            <p class="subtitle">LinkedIn post ideas for Chris McMenemy</p>
+        </header>
+        
+        <div class="controls">
+            <select id="themeFilter">
+                <option value="all">All Themes</option>
+                <option value="ai">AI Readiness</option>
+                <option value="value">Value Proposition</option>
+                <option value="culture">Startup Culture</option>
+                <option value="entrepreneurship">Entrepreneurship</option>
+            </select>
+            
+            <select id="formatFilter">
+                <option value="all">Any Format</option>
+                <option value="story">Story</option>
+                <option value="list">List</option>
+                <option value="hot-take">Hot Take</option>
+                <option value="question">Question</option>
+                <option value="framework">Framework</option>
+            </select>
+            
+            <button onclick="generateIdea()">🎲 Generate Idea</button>
+        </div>
+        
+        <div id="ideaContainer"></div>
+        
+        <div class="history-panel">
+            <h3>Recent Ideas</h3>
+            <div id="historyList">
+                <p style="color: #64748b; font-size: 0.9rem;">No ideas generated yet. Click "Generate Idea" to start.</p>
+            </div>
+        </div>
+    </div>
+    
+    <div class="toast" id="toast">✓ Copied to clipboard!</div>
+    
+    <script>
+        const contentIdeas = [
+            {
+                theme: 'ai',
+                format: 'hot-take',
+                title: '"AI Strategy" is the new "Digital Transformation" — lots of talking, little doing',
+                hook: 'Every company wants to be "AI-powered" but few can define what that means for their business.',
+                points: [
+                    'Most "AI strategies" are just vendor shopping lists',
+                    'Real AI adoption starts with workflow analysis, not tool selection',
+                    'The companies winning with AI focused on one use case, not enterprise-wide transformation',
+                    'Start small, prove value, then scale — the opposite of most approaches'
+                ],
+                cta: 'What\'s the one workflow in your business that AI could actually improve?'
+            },
+            {
+                theme: 'value',
+                format: 'framework',
+                title: 'The "So What?" Test: Does your value proposition pass?',
+                hook: 'I\'ve reviewed 200+ startup pitch decks. 90% fail the simplest test.',
+                points: [
+                    'State your value proposition in one sentence',
+                    'Ask "So what?" — if the answer isn\'t compelling, rewrite',
+                    'Ask "So what?" again — dig to the real business outcome',
+                    'Ask "So what?" a third time — this is your actual value',
+                    'Most companies stop at #1. The winners go to #3.'
+                ],
+                cta: 'Try it on your own pitch. What level do you stop at?'
+            },
+            {
+                theme: 'culture',
+                format: 'story',
+                title: 'The $50M mistake: Why customer obsession beats product obsession',
+                hook: 'A SaaS company I advised had a "perfect" product. They still failed.',
+                points: [
+                    'They built features nobody asked for',
+                    'Product team celebrated releases; customers didn\'t notice',
+                    'Churn hit 15% — they blamed pricing, not product-market fit',
+                    'When they started talking to customers weekly, everything changed',
+                    'Product obsession builds features. Customer obsession builds business.'
+                ],
+                cta: 'When did you last talk to 5 customers in one week?'
+            },
+            {
+                theme: 'entrepreneurship',
+                format: 'list',
+                title: '5 signs you\'re building a lifestyle business (not a scale business)',
+                hook: 'There\'s nothing wrong with lifestyle businesses. But know which you\'re building.',
+                points: [
+                    'You can\'t take a 2-week vacation without checking email',
+                    'Revenue plateaus whenever you stop working',
+                    'Every new customer increases your personal workload',
+                    'You\'re the only one who can close deals/solve problems',
+                    'You\'ve said "I\'ll hire when things calm down" for 6+ months'
+                ],
+                cta: 'Which of these hit home? Honest answers only.'
+            },
+            {
+                theme: 'ai',
+                format: 'question',
+                title: 'Is your business actually ready for AI? (Most aren\'t)',
+                hook: 'Before you buy AI tools, answer these 5 questions honestly.',
+                points: [
+                    'Do you have clean, accessible data? (Garbage in, garbage out)',
+                    'Are your processes documented? (AI amplifies chaos)',
+                    'Does your team have time to learn new tools? (Adoption beats features)',
+                    'Have you identified specific pain points? (Not "we should use AI")',
+                    'Do you have someone to own implementation? (AI needs champions)'
+                ],
+                cta: 'Score yourself: How many can you answer "yes" to?'
+            },
+            {
+                theme: 'value',
+                format: 'hot-take',
+                title: 'Your features don\'t matter. Your outcomes do.',
+                hook: 'Stop leading with what you do. Start with what they get.',
+                points: [
+                    '"We use AI" is a feature. "You save 10 hours/week" is an outcome.',
+                    '"24/7 support" is a feature. "Never lose a sale to downtime" is an outcome.',
+                    '"Cloud-based" is a feature. "Work from anywhere" is an outcome.',
+                    'Features create interest. Outcomes create urgency.',
+                    'Rewrite your homepage: lead with the transformation, not the tech.'
+                ],
+                cta: 'What\'s the #1 outcome your best customer gets from you?'
+            },
+            {
+                theme: 'culture',
+                format: 'list',
+                title: 'The 4 meeting rules that saved our team 15 hours/week',
+                hook: 'We were drowning in meetings. These 4 rules changed everything.',
+                points: [
+                    'No meetings without an agenda sent 24hrs prior',
+                    'Default to 25-min meetings (not 30) — forces focus',
+                    'Every meeting ends with action items + owners + deadlines',
+                    'No-meeting blocks: mornings for deep work, afternoons for collaboration'
+                ],
+                cta: 'Which rule would your team resist most? That\'s the one to start with.'
+            },
+            {
+                theme: 'entrepreneurship',
+                format: 'story',
+                title: 'From $0 to $50K MRR: The unsexy truth about our first 18 months',
+                hook: 'Everyone wants the growth hack. Here\'s what actually worked.',
+                points: [
+                    'Months 1-6: Manual outreach, 10% reply rate, brutal feedback',
+                    'Months 7-12: Product iterations based on actual customer conversations',
+                    'Months 13-18: Doubled down on what worked, killed 3 "promising" features',
+                    'No viral moment. No silver bullet. Just consistent execution.',
+                    'The "overnight success" was 18 months of showing up daily.'
+                ],
+                cta: 'What\'s the boring, unsexy thing you\'ve been avoiding?'
+            },
+            {
+                theme: 'ai',
+                format: 'framework',
+                title: 'The 3-Layer AI Adoption Model',
+                hook: 'Stop trying to "implement AI." Start with these 3 layers.',
+                points: [
+                    'Layer 1: Individual productivity (ChatGPT, Claude, etc.) — get your team using AI daily',
+                    'Layer 2: Workflow integration (AI-powered tools in existing processes) — enhance, don\'t replace',
+                    'Layer 3: Custom solutions (trained models, automation) — only after layers 1-2 are solid',
+                    'Most companies skip to Layer 3 and wonder why adoption fails',
+                    'Start with Layer 1. Build habits. Then scale.'
+                ],
+                cta: 'What layer is your company stuck on?'
+            },
+            {
+                theme: 'value',
+                format: 'question',
+                title: 'Can you explain your business to a 10-year-old?',
+                hook: 'If you can\'t, you don\'t understand it well enough.',
+                points: [
+                    'Complex language hides unclear thinking',
+                    'Simple explanations force you to identify what actually matters',
+                    'Try this: Explain your value prop without jargon in 2 sentences',
+                    'If a 10-year-old gets it, your prospects will too',
+                    'Clarity sells. Complexity confuses.'
+                ],
+                cta: 'Drop your 2-sentence explanation in the comments. Let\'s test it.'
+            },
+            {
+                theme: 'culture',
+                format: 'hot-take',
+                title: '"Hustle culture" is killing your best people',
+                hook: 'The 80-hour week isn\'t a badge of honor. It\'s a sign of broken systems.',
+                points: [
+                    'Sustainable businesses are built on sustainable habits',
+                    'Burned-out teams don\'t innovate — they survive',
+                    'The best work happens in focused blocks, not endless hours',
+                    'Protect your team\'s energy like you protect your runway',
+                    'Rest isn\'t the opposite of work. It\'s part of it.'
+                ],
+                cta: 'When did you last take a full day off without checking Slack?'
+            },
+            {
+                theme: 'entrepreneurship',
+                format: 'list',
+                title: '7 questions to ask before starting a business',
+                hook: 'I wish someone had made me answer these honestly.',
+                points: [
+                    'Can you afford 12 months with minimal/no income?',
+                    'Do you have 6 months of personal expenses saved?',
+                    'Have you validated demand with actual paying customers?',
+                    'Is your co-founder relationship strong enough for stress?',
+                    'Are you solving a problem you deeply understand?',
+                    'Can you handle rejection daily for 6+ months?',
+                    'Is your family/spouse fully bought in?'
+                ],
+                cta: 'Which question scares you most? That\'s your homework.'
+            }
+        ];
+        
+        let currentIdea = null;
+        let ideaHistory = JSON.parse(localStorage.getItem('contentIdeas') || '[]');
+        
+        function generateIdea() {
+            const themeFilter = document.getElementById('themeFilter').value;
+            const formatFilter = document.getElementById('formatFilter').value;
+            
+            let filtered = contentIdeas;
+            
+            if (themeFilter !== 'all') {
+                filtered = filtered.filter(i => i.theme === themeFilter);
+            }
+            
+            if (formatFilter !== 'all') {
+                filtered = filtered.filter(i => i.format === formatFilter);
+            }
+            
+            if (filtered.length === 0) {
+                filtered = contentIdeas;
+            }
+            
+            currentIdea = filtered[Math.floor(Math.random() * filtered.length)];
+            renderIdea(currentIdea);
+            addToHistory(currentIdea);
+        }
+        
+        function renderIdea(idea) {
+            const container = document.getElementById('ideaContainer');
+            
+            const themeLabels = {
+                ai: 'AI Readiness',
+                value: 'Value Proposition',
+                culture: 'Startup Culture',
+                entrepreneurship: 'Entrepreneurship'
+            };
+            
+            const formatLabels = {
+                story: 'Story',
+                list: 'List',
+                'hot-take': 'Hot Take',
+                question: 'Question',
+                framework: 'Framework'
+            };
+            
+            container.innerHTML = `
+                <div class="idea-card">
+                    <div class="idea-header">
+                        <div>
+                            <span class="theme-badge">${themeLabels[idea.theme]}</span>
+                            <span class="format-badge">${formatLabels[idea.format]}</span>
+                        </div>
+                        <button class="copy-btn" onclick="copyIdea()">Copy</button>
+                    </div>
+                    
+                    <h2 class="idea-title">${idea.title}</h2>
+                    
+                    <div class="idea-section">
+                        <h4>💡 The Hook</h4>
+                        <p>${idea.hook}</p>
+                    </div>
+                    
+                    <div class="idea-section">
+                        <h4>📝 Talking Points</h4>
+                        <ul>
+                            ${idea.points.map(p => `<li>${p}</li>`).join('')}
+                        </ul>
+                    </div>
+                    
+                    <div class="idea-section">
+                        <h4>📣 Call to Action</h4>
+                        <p>${idea.cta}</p>
+                    </div>
+                </div>
+            `;
+        }
+        
+        function copyIdea() {
+            if (!currentIdea) return;
+            
+            const text = `${currentIdea.title}\n\n${currentIdea.hook}\n\n${currentIdea.points.join('\n\n')}\n\n${currentIdea.cta}`;
+            
+            navigator.clipboard.writeText(text).then(() => {
+                const toast = document.getElementById('toast');
+                toast.classList.add('show');
+                setTimeout(() => toast.classList.remove('show'), 2000);
+            });
+        }
+        
+        function addToHistory(idea) {
+            const timestamp = new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
+            ideaHistory.unshift({ ...idea, timestamp });
+            if (ideaHistory.length > 10) ideaHistory.pop();
+            localStorage.setItem('contentIdeas', JSON.stringify(ideaHistory));
+            renderHistory();
+        }
+        
+        function renderHistory() {
+            const list = document.getElementById('historyList');
+            
+            if (ideaHistory.length === 0) {
+                list.innerHTML = '<p style="color: #64748b; font-size: 0.9rem;">No ideas generated yet.</p>';
+                return;
+            }
+            
+            list.innerHTML = ideaHistory.map((idea, idx) => `
+                <div class="history-item" onclick="renderIdea(ideaHistory[${idx}])">
+                    <strong>${idea.title}</strong>
+                    <span style="color: #64748b; margin-left: 0.5rem;">${idea.timestamp}</span>
+                </div>
+            `).join('');
+        }
+        
+        // Initialize
+        renderHistory();
+        generateIdea();
+    </script>
+</body>
+</html>
